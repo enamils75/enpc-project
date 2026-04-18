@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENPC Study — المنصة الأكاديمية الذكية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="home-page">
+
+<div class="noise-overlay"></div>
+<canvas id="particleCanvas"></canvas>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand">
+      <div class="brand-logo">
+        <span class="logo-e">E</span><span class="logo-n">N</span><span class="logo-p">P</span><span class="logo-c">C</span>
+      </div>
+      <div class="brand-divider"></div>
+      <span class="brand-sub">Study AI</span>
+    </a>
+    <div class="nav-center">
+      <span class="nav-school">المدرسة العليا متعددة التقنيات — قسنطينة</span>
+    </div>
+    <div class="nav-actions">
+      <a href="/upload" class="nav-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        رفع PDF
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main class="home-main">
+
+  <section class="hero">
+    <div class="hero-tag">
+      <span class="tag-dot"></span>
+      السنة الأولى — النظام الجديد
+    </div>
+    <h1 class="hero-title">
+      <span class="title-line-1">منصة الدراسة</span>
+      <span class="title-line-2">الذكية لـ<em>ENPC</em></span>
+    </h1>
+    <p class="hero-desc">
+      مساعد أكاديمي متخصص لكل مادة. ارفع ملفاتك، واحصل على شروحات عميقة، تمارين تفاعلية، وملخصات ذكية.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">22</span>
+        <span class="stat-lbl">مادة دراسية</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-item">
+        <span class="stat-num">2</span>
+        <span class="stat-lbl">فصول دراسية</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-item">
+        <span class="stat-num">AI</span>
+        <span class="stat-lbl">مساعد ذكي</span>
+      </div>
+    </div>
+  </section>
+
+  {% for sem_id, semester in semesters.items() %}
+  <section class="semester-section">
+    <div class="semester-header">
+      <div class="sem-badge" style="--sem-color: {{ semester.color }}">
+        <span class="sem-id">{{ sem_id }}</span>
+      </div>
+      <div class="sem-info">
+        <h2 class="sem-title">{{ semester.name }}</h2>
+        <span class="sem-subtitle">{{ semester.name_en }} — {{ semester.subjects|length }} مواد</span>
+      </div>
+      <div class="sem-line" style="background: linear-gradient(90deg, {{ semester.color }}, transparent)"></div>
+    </div>
+
+    <div class="subjects-grid">
+      {% for subj_id, subj in semester.subjects.items() %}
+      <a href="/subject/{{ subj_id }}" class="subject-card" style="--c: {{ subj.color }}">
+        <div class="card-shine"></div>
+        <div class="card-inner">
+          <div class="card-head">
+            <div class="card-icon-wrap">
+              <span class="card-icon">{{ subj.icon }}</span>
+            </div>
+            <div class="card-files {% if subj.file_count > 0 %}has-pdf{% endif %}">
+              {% if subj.file_count > 0 %}
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                {{ subj.file_count }}
+              {% else %}
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              {% endif %}
+            </div>
+          </div>
+          <div class="card-body">
+            <h3 class="card-name">{{ subj.name }}</h3>
+            <p class="card-en">{{ subj.name_en }}</p>
+          </div>
+          <div class="card-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <section class="features-row">
+    <div class="feat-card">
+      <div class="feat-icon">🧠</div>
+      <h3>متخصص لكل مادة</h3>
+      <p>الذكاء الاصطناعي لا يخرج عن نطاق المادة التي تدرسها</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📄</div>
+      <h3>يفهم ملفاتك</h3>
+      <p>يقرأ كل ملفات PDF المرفوعة ويبني إجاباته عليها</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📝</div>
+      <h3>تمارين ذكية</h3>
+      <p>تمارين متدرجة مخصصة لكل موضوع في مادتك</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>ملخصات تلقائية</h3>
+      <p>ملخص شامل من ملفاتك بضغطة زر واحدة</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/script.js"></script>
+<script>initParticles();</script>
+</body>
+</html>

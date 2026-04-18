@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ subject.name }} — ENPC Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="subject-page" style="--subject-color: {{ subject.color }}">
+
+<!-- TOP NAV -->
+<nav class="subject-nav">
+  <div class="snav-inner">
+    <a href="/" class="snav-back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      الرئيسية
+    </a>
+    <div class="snav-subject">
+      <span class="snav-icon" style="color: {{ subject.color }}">{{ subject.icon }}</span>
+      <div>
+        <div class="snav-name">{{ subject.name }}</div>
+        <div class="snav-meta">{{ subject.name_en }} — {{ semester.name }}</div>
+      </div>
+    </div>
+    <div class="snav-actions">
+      <button class="snav-btn" id="summaryBtn" onclick="generateSummary()" title="ملخص ذكي">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        ملخص ذكي
+      </button>
+      <button class="snav-btn" id="exerciseBtn" onclick="openExerciseModal()" title="تمارين">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        توليد تمارين
+      </button>
+      <a href="/upload" class="snav-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        رفع PDF
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN LAYOUT -->
+<div class="study-layout" id="studyLayout">
+
+  <!-- PDF PANEL (RIGHT) -->
+  <div class="pdf-panel" id="pdfPanel">
+    <div class="pdf-panel-header">
+      <div class="pph-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        المراجع الدراسية
+      </div>
+      <span class="pph-count">{{ files|length }} ملف</span>
+    </div>
+
+    {% if files %}
+    <div class="pdf-tabs" id="pdfTabs">
+      {% for file in files %}
+      <button class="pdf-tab {% if loop.first %}active{% endif %}"
+              onclick="switchPdf('{{ file }}', this)"
+              title="{{ file }}">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#ef4444"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        <span>{{ file | truncate(20, true, '…') }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="pdf-viewer">
+      <iframe id="pdfFrame"
+              src="/pdf/{{ subject_id }}/{{ files[0] }}#toolbar=1&navpanes=0&scrollbar=1"
+              allowfullscreen></iframe>
+    </div>
+    {% else %}
+    <div class="pdf-empty">
+      <div class="pdf-empty-icon">📂</div>
+      <h3>لا توجد ملفات بعد</h3>
+      <p>ارفع ملفات PDF لمادة {{ subject.name }} لتظهر هنا</p>
+      <a href="/upload" class="action-btn primary">رفع الملفات</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RESIZE HANDLE -->
+  <div class="resize-grip" id="resizeGrip">
+    <div class="grip-bar"></div>
+    <div class="grip-bar"></div>
+    <div class="grip-bar"></div>
+  </div>
+
+  <!-- CHAT PANEL (LEFT) -->
+  <div class="chat-panel" id="chatPanel">
+
+    <!-- Chat Header -->
+    <div class="chat-head">
+      <div class="chat-head-ai">
+        <div class="ai-orb" style="--oc: {{ subject.color }}">
+          <span class="ai-orb-icon">{{ subject.icon }}</span>
+          <div class="ai-orb-pulse"></div>
+        </div>
+        <div class="ai-info">
+          <div class="ai-title">نور <span class="ai-spec">/ {{ subject.name_en }}</span></div>
+          <div class="ai-status-row">
+            <span class="online-dot"></span>
+            <span class="online-text">متخصص في {{ subject.name }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="chat-head-btns">
+        <button class="ch-btn" onclick="clearChat()" title="مسح المحادثة">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+        <button class="ch-btn" onclick="toggleFullChat()" id="expandBtn" title="توسيع">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="expandIcon"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="chat" onclick="setMode('chat', this)">
+        💬 محادثة
+      </button>
+      <button class="mode-tab" data-mode="explain" onclick="setMode('explain', this)">
+        📖 شرح معمق
+      </button>
+      <button class="mode-tab" data-mode="exercise" onclick="setMode('exercise', this)">
+        ✏️ طلب تمرين
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-wrap" id="messagesWrap">
+      <div class="welcome-card" id="welcomeCard">
+        <div class="wc-icon" style="color: {{ subject.color }}">{{ subject.icon }}</div>
+        <h2 class="wc-title">مرحباً! أنا نور 👋</h2>
+        <p class="wc-text">
+          مساعدك الأكاديمي المتخصص في مادة <strong>{{ subject.name }}</strong>.<br>
+          أسألني عن أي موضوع، أشرح بالتفصيل مع أمثلة وتمارين.
+        </p>
+        {% if files %}
+        <div class="wc-files-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+          تم تحميل {{ files|length }} ملف PDF — إجاباتي مبنية على محتواها
+        </div>
+        {% endif %}
+        <div class="wc-suggestions">
+          <p class="sugg-label">أسئلة مقترحة:</p>
+          <div class="sugg-grid">
+            <button class="sugg-btn" onclick="quickAsk('ما هي المفاهيم الأساسية في هذه المادة؟')">المفاهيم الأساسية</button>
+            <button class="sugg-btn" onclick="quickAsk('اشرح لي أول موضوع في الملفات بالتفصيل')">أول موضوع في الملف</button>
+            <button class="sugg-btn" onclick="quickAsk('أعطني تمارين للتدريب على المادة')">تمارين تدريبية</button>
+            <button class="sugg-btn" onclick="generateSummary()">ملخص الملفات 📊</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-zone">
+      <div class="input-mode-hint" id="modeHint">💬 وضع المحادثة — اسأل عن أي موضوع في {{ subject.name }}</div>
+      <div class="input-box" id="inputBox">
+        <textarea
+          id="msgInput"
+          placeholder="اكتب سؤالك هنا..."
+          rows="1"
+          onkeydown="onKey(event)"
+          oninput="autoGrow(this)"
+        ></textarea>
+        <div class="input-actions">
+          <button class="send-btn" id="sendBtn" onclick="sendMsg()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="input-footer">
+        <span>Enter للإرسال &nbsp;•&nbsp; Shift+Enter لسطر جديد</span>
+        <span id="charCount" class="char-count"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise Modal -->
+<div class="modal-overlay" id="exerciseModal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>توليد تمارين — {{ subject.name }}</h3>
+      <button onclick="closeExerciseModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="modal-label">الموضوع (اختياري)</label>
+      <input type="text" id="exerciseTopic" class="modal-input"
+             placeholder="مثال: التفاضل، المتتاليات، التكامل...">
+      <p class="modal-hint">إذا تركت الحقل فارغاً سيولّد تمارين على المادة كاملة</p>
+    </div>
+    <div class="modal-foot">
+      <button class="action-btn" onclick="closeExerciseModal()">إلغاء</button>
+      <button class="action-btn primary" onclick="generateExercises()">توليد التمارين ✨</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUBJECT_ID = "{{ subject_id }}";
+const SUBJECT_NAME = "{{ subject.name }}";
+const SUBJECT_NAME_EN = "{{ subject.name_en }}";
+</script>
+<script src="/static/script.js"></script>
+</body>
+</html>

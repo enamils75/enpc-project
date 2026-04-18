@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة الملفات — ENPC Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="upload-page">
+
+<div class="noise-overlay"></div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand">
+      <div class="brand-logo">
+        <span class="logo-e">E</span><span class="logo-n">N</span><span class="logo-p">P</span><span class="logo-c">C</span>
+      </div>
+      <div class="brand-divider"></div>
+      <span class="brand-sub">Study AI</span>
+    </a>
+    <div class="nav-center">
+      <span class="nav-school">إدارة الملفات الدراسية</span>
+    </div>
+    <div class="nav-actions">
+      <a href="/" class="nav-btn">← الرئيسية</a>
+    </div>
+  </div>
+</nav>
+
+<main class="upload-main">
+  <div class="up-container">
+
+    <div class="up-header">
+      <h1>رفع الملفات الدراسية</h1>
+      <p>ارفع ملفات PDF لكل مادة ليستطيع المساعد الذكي قراءتها والإجابة بناءً عليها</p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="up-card">
+      <div class="up-form">
+
+        <!-- Semester Selector -->
+        <div class="form-row">
+          <label class="form-lbl">الفصل الدراسي</label>
+          <div class="sem-selector">
+            <button class="sem-sel-btn active" data-sem="S1" onclick="selectSemester('S1', this)">
+              <span class="ssb-badge">S1</span>
+              الفصل الأول
+            </button>
+            <button class="sem-sel-btn" data-sem="S2" onclick="selectSemester('S2', this)">
+              <span class="ssb-badge s2">S2</span>
+              الفصل الثاني
+            </button>
+          </div>
+        </div>
+
+        <!-- Subject Selector -->
+        <div class="form-row">
+          <label class="form-lbl">المادة الدراسية</label>
+          <div class="subject-selector" id="subjectSelector">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Dropzone -->
+        <div class="form-row">
+          <label class="form-lbl">ملفات PDF</label>
+          <div class="dropzone" id="dropzone"
+               ondrop="onDrop(event)"
+               ondragover="onDragOver(event)"
+               ondragleave="onDragLeave(event)"
+               onclick="document.getElementById('fileInput').click()">
+            <div class="dz-content">
+              <div class="dz-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p class="dz-text">اسحب ملفات PDF هنا أو <span>اضغط للاختيار</span></p>
+              <p class="dz-hint">PDF فقط • حجم أقصى 100MB لكل ملف • يمكن رفع عدة ملفات</p>
+            </div>
+            <input type="file" id="fileInput" multiple accept=".pdf" style="display:none" onchange="onFileSelect(event)">
+          </div>
+        </div>
+
+        <!-- Selected Files Preview -->
+        <div id="filesPreview" style="display:none">
+          <div class="preview-header">
+            <span class="preview-title">الملفات المحددة</span>
+            <button class="clear-btn" onclick="clearFiles()">مسح الكل</button>
+          </div>
+          <div id="filePreviewList" class="file-preview-list"></div>
+        </div>
+
+        <!-- Progress -->
+        <div id="uploadProgress" style="display:none" class="up-progress">
+          <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+          <p class="prog-label" id="progLabel">جاري الرفع...</p>
+        </div>
+
+        <!-- Result -->
+        <div id="upResult" style="display:none"></div>
+
+        <!-- Submit -->
+        <button class="up-submit" id="upSubmit" onclick="doUpload()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          رفع الملفات
+        </button>
+      </div>
+    </div>
+
+    <!-- Existing Files by Subject -->
+    <div class="existing-section" id="existingSection" style="display:none">
+      <div class="ex-header">
+        <h3 id="exTitle">الملفات المرفوعة</h3>
+        <span class="ex-count" id="exCount">0 ملف</span>
+      </div>
+      <div id="exList" class="ex-list"></div>
+    </div>
+
+    <!-- All Subjects Overview -->
+    <div class="overview-section">
+      <h3 class="ov-title">نظرة عامة على جميع المواد</h3>
+      {% for sem_id, semester in semesters.items() %}
+      <div class="ov-semester">
+        <div class="ov-sem-header" style="--sc: {{ semester.color }}">
+          <span class="ov-sem-badge">{{ sem_id }}</span>
+          <span>{{ semester.name }} — {{ semester.name_en }}</span>
+        </div>
+        <div class="ov-subjects-grid">
+          {% for subj_id, subj in semester.subjects.items() %}
+          <div class="ov-subject-row" data-subj="{{ subj_id }}">
+            <span class="ov-subj-icon" style="color: {{ subj.color }}">{{ subj.icon }}</span>
+            <div class="ov-subj-info">
+              <span class="ov-subj-name">{{ subj.name }}</span>
+              <span class="ov-subj-en">{{ subj.name_en }}</span>
+            </div>
+            <span class="ov-file-count" id="ov-{{ subj_id }}">...</span>
+            <a href="/subject/{{ subj_id }}" class="ov-link">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</main>
+
+<script>
+const SEMESTERS_DATA = {{ semesters | tojson }};
+const ALL_SUBJECTS_DATA = {{ all_subjects | tojson }};
+</script>
+<script src="/static/script.js"></script>
+</body>
+</html>
